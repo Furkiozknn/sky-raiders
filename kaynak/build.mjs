@@ -22,6 +22,6 @@ ${lic}
 <style>${fonts}
 ${css}
 #boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#201A25;color:#FFBF20;font:400 28px SRAnton,Impact,sans-serif;z-index:9;text-align:center;padding:20px}</style></head>
-<body><canvas id="gl"></canvas><div id="boot">WARMING THE ENGINES</div><noscript>Sky Raiders needs JavaScript.</noscript><script>try{if(JSON.parse(localStorage.getItem('skyraiders.metalstorm.v1')).set.lang==='tr'){document.documentElement.lang='tr';document.getElementById('boot').textContent='MOTORLAR ISINIYOR'}}catch(e){}</script><script>${js}</script></body></html>
+<body><canvas id="gl"></canvas><div id="boot">WARMING THE ENGINES</div><noscript>Sky Raiders needs JavaScript.</noscript><script>try{const o=JSON.parse(localStorage.getItem('skyraiders.metalstorm.v1'));if(o&&o.set?o.set.lang==='tr':/^tr/i.test(navigator.language||'')){document.documentElement.lang='tr';document.getElementById('boot').textContent='MOTORLAR ISINIYOR'}}catch(e){}</script><script>${js}</script></body></html>
 `;
 writeFileSync(join(here, '..', 'index.html'), html); console.log('index.html', (html.length / 1024).toFixed(0) + ' KB', /https?:\/\/(?!www\.w3\.org|scripts\.sil\.org|openfontlicense|github\.com)[^"'\s)]+/.exec(html.replace(/<!--[\s\S]*?-->/, ''))?.[0] || 'dış adres yok');

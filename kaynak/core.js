@@ -74,7 +74,7 @@ export const PERKS = [
 
 // ---- persistence ----
 const KEY = 'skyraiders.metalstorm.v1';
-const blank = () => ({ medals: {}, best: {}, set: { plane: 0, special: 0, diff: 0, mission: 0, mute: false, sky: '', lang: 'en' } });
+const blank = () => ({ medals: {}, best: {}, set: { plane: 0, special: 0, diff: 0, mission: 0, mute: false, sky: '', lang: /^tr/i.test(navigator.language || '') ? 'tr' : 'en' } });
 export const save = blank();
 export function loadSave() {
   try {
