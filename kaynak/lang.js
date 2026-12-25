@@ -1,0 +1,48 @@
+import { save } from './core.js';
+
+// English text is the key; other languages are looked up here. {0}, {1} are filled from the arguments.
+const TR = {
+  // menus
+  'GUN RANGE': 'POLİGON', 'SKY: {0}': 'HAVA: {0}', AUTO: 'OTOMATİK', DAY: 'GÜNDÜZ', SUNSET: 'GÜN BATIMI', STORM: 'FIRTINA', NIGHT: 'GECE', 'SOUND ON': 'SES AÇIK', 'SOUND OFF': 'SES KAPALI', FULLSCREEN: 'TAM EKRAN',
+  'TAKE OFF': 'KALKIŞ', MISSIONS: 'GÖREVLER', HANGAR: 'HANGAR', 'DAMAGE / SEC': 'HASAR / SN', 'HEAT {0}%': 'ISI %{0}', OVERHEATED: 'AŞIRI ISINDI', 'AFTER SECTOR 1': '1. BÖLGEDEN SONRA', 'AFTER SECTOR 2': '2. BÖLGEDEN SONRA', SPECIAL: 'ÖZEL SİLAH', 'TEST FIRE': 'ATEŞ DENE', 'FIRE SPECIAL': 'ÖZELİ DENE', STOCK: 'STANDART', '{0}, factory spec.': '{0}, fabrika ayarı.',
+  PAUSED: 'DURAKLATILDI', Pause: 'Duraklat', RESUME: 'DEVAM ET', 'RESTART MISSION': 'BAŞTAN BAŞLA', 'RETURN TO HANGAR': 'HANGARA DÖN', 'FLY AGAIN': 'TEKRAR UÇ',
+  STEER: 'YÖN', 'Mouse / WASD / arrows': 'Fare / WASD / ok tuşları', GUNS: 'ATEŞ', 'Left click / Space': 'Sol tık / Boşluk', 'Right click / X': 'Sağ tık / X', SWAP: 'DEĞİŞ', 'Wheel / C / 1–4': 'Tekerlek / C / 1–4', ROLL: 'TAKLA', 'Middle tap / Q E': 'Orta tuşa bas / Q E', BOOST: 'TURBO', 'Middle hold / Shift': 'Orta tuşu basılı tut / Shift', PURSUE: 'TAKİP', 'Button / F': 'Düğme / F',
+  'TOUCH THE SKY TO TEST THE GUNS': 'SİLAHLARI DENEMEK İÇİN GÖĞE DOKUN', 'CLICK THE SKY OR PRESS SPACE TO TEST THE GUNS': 'SİLAHLARI DENEMEK İÇİN GÖĞE TIKLA YA DA BOŞLUĞA BAS', 'FULLSCREEN IS BLOCKED HERE': 'TAM EKRAN BURADA ENGELLİ', 'FULLSCREEN IS NOT AVAILABLE HERE': 'TAM EKRAN BURADA KULLANILAMIYOR',
+  Victory: 'Zafer', 'No aircraft lost': 'Uçak kaybetmeden', 'BEST {0} · {1}': 'EN İYİ {0} · {1}', '{0} stars': '{0} yıldız', SPEED: 'HIZ', ARMOR: 'ZIRH', PUNCH: 'GÜÇ', '{0} m · {1} s': '{0} m · {1} sn',
+  'Three aircraft. PURSUE never runs out.': 'Üç uçak. TAKİP hiç bitmez.', 'Three aircraft. PURSUE: 4 s on, 3 s recovery.': 'Üç uçak. TAKİP: 4 sn açık, 3 sn dolum.', 'Two aircraft. PURSUE: 2.5 s on, 4 s recovery.': 'İki uçak. TAKİP: 2,5 sn açık, 4 sn dolum.',
+  'Sky Raiders needs WebGL 2. Turn on hardware acceleration and reload.': 'Sky Raiders için WebGL 2 gerekiyor. Donanım hızlandırmayı açıp sayfayı yenile.',
+  // tables
+  ROOKIE: 'ACEMİ', RAIDER: 'AKINCI', ACE: 'AS', 'RED JACKAL': 'KIZIL ÇAKAL', YELLOWJACKET: 'SARICA ARI', 'IRON TUSK': 'DEMİR AZI', 'TWIN HEAVY MGs': 'ÇİFT AĞIR MAKİNELİ', 'SIX-BARREL GATLING': 'ALTI NAMLULU GATLING', 'TWIN CANNONS': 'ÇİFT TOP',
+  'ROCKET SWARM': 'ROKET SÜRÜSÜ', ROCKETS: 'ROKET', 'TESLA CANNON': 'TESLA TOPU', TESLA: 'TESLA', FLAMETHROWER: 'ALEV MAKİNESİ', FLAME: 'ALEV', 'MAGNETIC HARPOON': 'MANYETİK ZIPKIN', HARPOON: 'ZIPKIN',
+  'HEAVY BORE': 'AĞIR NAMLU', 'Harder hits. Slower cycle.': 'Sert vurur, yavaş atar.', 'BELT DRIVE': 'ŞERİT BESLEME', 'Rapid fire. Runs hotter.': 'Seri atar, çabuk ısınır.', SCATTERGUN: 'POMPALI', 'Three-shot spread. Short reach.': 'Üçlü saçılım, kısa menzil.',
+  'ARC ROUNDS': 'ARK MERMİSİ', 'Hits throw chain lightning.': 'İsabetler zincir şimşek saçar.', 'BLAST CAPS': 'PATLAYICI UÇ', 'Every fourth volley explodes.': 'Her dördüncü atış patlar.', 'FROST CORE': 'BUZ ÇEKİRDEĞİ', 'Longer bursts. Chills targets.': 'Daha uzun seri. Hedefi yavaşlatır.',
+  'METAL STORM': 'METAL FIRTINA', 'Break the patrols. Gut the Dreadjaw.': 'Devriyeleri dağıt, Dreadjaw’ı parçala.', 'Clear in 95 s': '95 sn içinde bitir', 'GATE CRASH': 'ALTIN KAPILAR', 'Twelve gold gates against the clock.': 'On iki altın kapı, zamana karşı.', 'Finish in 45 s': '45 sn içinde bitir', 'SKY FREIGHT': 'HAVA KARGOSU', 'Keep the blue freighter flying.': 'Mavi kargo gemisini havada tut.', 'Cargo hull 70%+': 'Kargo gövdesi en az %70', 'BLACK ACES': 'KARA ASLAR', 'Three leaders. Three grudges.': 'Üç lider, üç hesap.', 'Clear in 66 s': '66 sn içinde bitir',
+  TURBO: 'TURBO', 'Faster boost recovery': 'Turbo daha çabuk dolar', GYRO: 'JİROSKOP', 'Quicker rolls': 'Takla daha hızlı', RACK: 'CEPHANELİK', 'Faster special reloads': 'Özel silahlar daha çabuk dolar',
+  HUNTER: 'AVCI', BOMBER: 'BOMBACI', RAMMER: 'KOÇBAŞI', ESCORT: 'KORUMA', 'RED FANG': 'KIZIL DİŞ', 'IRON MAW': 'DEMİR ÇENE', 'VOLT VIPER': 'VOLT ENGEREK', 'FLAK BATTERY': 'UÇAKSAVAR', 'FUEL TANK': 'YAKIT TANKI', REACTOR: 'REAKTÖR',
+  'ENGINE 1': 'MOTOR 1', 'ENGINE 2': 'MOTOR 2', 'ENGINE 3': 'MOTOR 3', 'ENGINE 4': 'MOTOR 4', 'TARGET 1': 'HEDEF 1', 'TARGET 2': 'HEDEF 2', 'TARGET 3': 'HEDEF 3',
+  // HUD
+  'KM/H': 'KM/SA', HEAT: 'ISI', 'CARGO HULL {0}%': 'KARGO GÖVDESİ %{0}', '{0} s': '{0} sn', 'IN RANGE': 'MENZİLDE', 'READY · {0} m': 'HAZIR · {0} m', PURSUING: 'TAKİPTE', 'PURSUE {0}': 'TAKİP {0}', 'WAIT {0}': 'BEKLE {0}', 'COMBO ×{0}': 'KOMBO ×{0}', 'GO!': 'BAŞLA!',
+  'WAVE {0} / 3': 'DALGA {0} / 3', '{0} PLANES REMAIN': '{0} UÇAK KALDI', 'DESTROY FLAK': 'UÇAKSAVARLARI YOK ET', '{0} BATTERIES REMAIN': '{0} UÇAKSAVAR KALDI', 'DREADJAW DOWN': 'DREADJAW DÜŞÜYOR', 'GET CLEAR': 'UZAKLAŞ', 'BREAK ITS ENGINES': 'MOTORLARINI VUR', '{0} ENGINES REMAIN': '{0} MOTOR KALDI', 'HIT THE REACTOR': 'REAKTÖRÜ VUR', 'CORE EXPOSED': 'ÇEKİRDEK AÇIKTA',
+  'GATE {0} / 12': 'KAPI {0} / 12', 'SECTOR {0}': '{0}. BÖLGE', 'LEG {0} / 3': 'ETAP {0} / 3', 'PROTECT THE FREIGHTER': 'KARGO GEMİSİNİ KORU', 'HUNT {0}': 'HEDEF: {0}', 'LEADER DOWN': 'LİDER DÜŞTÜ', 'STAND BY': 'BEKLE', '{0} SHIELD LINKS LEFT': '{0} KALKAN BAĞI KALDI', '{0} SHIELD LINK LEFT': '{0} KALKAN BAĞI KALDI', 'SHIELD DOWN': 'KALKAN DÜŞTÜ', 'BREAK THE SHIELD LINKS': 'KALKAN BAĞLARINI KIR',
+  // banners
+  'CLEAR 3 PATROL WAVES': '3 DEVRİYE DALGASINI TEMİZLE', 'Hunters ahead. Watch your right': 'Avcılar önünde. Sağına dikkat', 'RACE 12 GOLD GATES': '12 ALTIN KAPIDAN GEÇ', 'Dead center earns extra time': 'Tam ortadan geçmek ek süre verir', 'GUARD THE BLUE FREIGHTER': 'MAVİ KARGO GEMİSİNİ KORU', 'Bombers carry red diamonds': 'Bombacılar kırmızı elmasla işaretli', 'HUNT THE BLACK ACES': 'KARA ASLARI AVLA', 'Shoot the escorts on the glowing links': 'Parlayan bağlardaki korumaları vur',
+  'WAVE {0}': '{0}. DALGA', '{0} more contacts on radar': 'Radarda {0} yeni düşman', 'DESTROY 3 FLAK BATTERIES': '3 UÇAKSAVARI YOK ET', 'Hit the guns or their red fuel tanks': 'Topları ya da kırmızı yakıt tanklarını vur', 'DREADJAW: BREAK 4 ENGINES': 'DREADJAW: 4 MOTORU VUR', 'Engines hang on the outriggers': 'Motorlar yan kollarda asılı', 'REACTOR EXPOSED': 'REAKTÖR AÇIKTA', 'Hit the glowing core amidships': 'Gövdenin ortasındaki parlak çekirdeği vur', 'DREADJAW IS COMING APART': 'DREADJAW PARÇALANIYOR', 'Get clear of the wreckage': 'Enkazdan uzaklaş',
+  'Four more gates': 'Dört kapı daha', 'LEG {0} OF 3': 'ETAP {0} / 3', 'New bearings on the red diamonds': 'Kırmızı elmaslar yeni yönlerden geliyor', 'Break the glowing links first': 'Önce parlayan bağları kır', 'RESERVE ESCORTS': 'YEDEK KORUMALAR', 'Volt Viper is shielded again': 'Volt Engerek yeniden kalkanlı', '{0} EXPOSED': '{0} KORUMASIZ', 'Shield down. Finish it': 'Kalkan düştü. İşini bitir',
+  'AIRCRAFT LOST': 'UÇAK DÜŞTÜ', 'One left. Make it count': 'Son uçağın. İyi kullan', '{0} left in reserve': 'Yedekte {0} uçak var', 'BACK IN THE AIR': 'YENİDEN HAVADA', 'Brief shield active': 'Kısa süre kalkanlısın', 'MISSION COMPLETE': 'GÖREV TAMAM', 'MISSION FAILED': 'GÖREV BAŞARISIZ',
+  // short warnings
+  'PURSUE RECHARGING': 'TAKİP DOLUYOR', '{0} DROPS FLARES': '{0} ALDATICI FİŞEK ATTI', 'SHIELDED. BREAK THE LINKS': 'KALKANLI. BAĞLARI KIR', 'GUNS OVERHEATED': 'SİLAHLAR AŞIRI ISINDI', 'NO TARGET IN TESLA RANGE': 'TESLA MENZİLİNDE HEDEF YOK', 'ARMOR CRITICAL': 'ZIRH KRİTİK', 'PULL AWAY': 'ÇARPACAKSIN, DÖN', 'TURN BACK TO THE BAY': 'KÖRFEZE GERİ DÖN', 'MISSED GATE. CIRCLE BACK': 'KAPIYI KAÇIRDIN. GERİ DÖN', 'TORPEDOES AWAY': 'TORPİDO ATILDI', 'BOMBER LAUNCHING': 'BOMBACI ATEŞ EDİYOR', 'RAMMER! ROLL CLEAR': 'KOÇBAŞI! TAKLA AT', '{0} FITTED': '{0} TAKILDI', 'PERFECT +{0} s': 'KUSURSUZ +{0} sn', '+{0} s': '+{0} sn',
+  // score feed
+  '{0} WING TORN OFF': '{0}: KANAT KOPTU', '{0} TAIL GONE': '{0}: KUYRUK KOPTU', '{0} ENGINE OUT': '{0}: MOTOR SUSTU', '{0} HIT THE ROCKS': '{0}: KAYAYA ÇARPTI', '{0} DOWN': '{0}: DÜŞTÜ', 'TORPEDO SHOT DOWN': 'TORPİDO VURULDU', 'CHAIN x{0}': 'ZİNCİR x{0}', 'FLAK BATTERY DESTROYED': 'UÇAKSAVAR YOK EDİLDİ', 'ENGINE DESTROYED': 'MOTOR YOK EDİLDİ', 'DREADJAW DESTROYED': 'DREADJAW YOK EDİLDİ', 'PERFECT GATE': 'KUSURSUZ KAPI', GATE: 'KAPI',
+  // upgrade and results
+  'SECTOR {0} CLEAR. FIT ONE': '{0}. BÖLGE TEMİZ. BİRİNİ TAK', 'BAY SECURED': 'KÖRFEZ GÜVENDE', 'NO AIRCRAFT LEFT': 'UÇAK KALMADI', 'OUT OF TIME': 'SÜRE DOLDU', 'FREIGHTER LOST': 'KARGO GEMİSİ DÜŞTÜ', 'UNLOCKED: {0}': 'AÇILDI: {0}', NEW: 'YENİ', SCORE: 'PUAN', RECORD: 'REKOR', TIME: 'SÜRE', FASTEST: 'EN HIZLI', KILLS: 'DÜŞÜRÜLEN', ACCURACY: 'İSABET', 'CARGO HULL': 'KARGO GÖVDESİ', '{0}%': '%{0}',
+  // comic bursts
+  'BLAM!': 'BAM!', 'KRAK!': 'ÇATIR!', 'BOOM!': 'BUM!', 'WHAM!': 'KÜT!', 'ZZAP!': 'CIZZ!', 'SNAP!': 'ŞRAK!', 'CLANG!': 'ÇANG!', 'KA-BOOM!': 'GÜMM!',
+};
+export const LANGS = ['en', 'tr'], missing = new Set();
+export const isTr = () => save.set.lang === 'tr';
+const one = (s, note) => { if (!isTr()) return s; const r = TR[s]; if (r === undefined) { if (note) missing.add(s); return s; } return r; };
+// t('TEXT'), t('HUNT {0}', 'RED FANG') or t(['HUNT {0}', 'RED FANG'])
+export function t(s, ...a) { if (Array.isArray(s)) return t(...s); if (s === '' || s === undefined) return ''; let r = one(s, true); for (let i = 0; i < a.length; i++) r = r.replace('{' + i + '}', typeof a[i] === 'string' ? one(a[i]) : a[i]); return r; }
+export const dec = (v, n = 1) => (isTr() ? v.toFixed(n).replace('.', ',') : v.toFixed(n));
+export const int = v => v.toLocaleString(isTr() ? 'tr-TR' : 'en-US');
+export const up = s => s.toLocaleUpperCase(isTr() ? 'tr' : 'en');
