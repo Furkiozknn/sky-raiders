@@ -77,7 +77,7 @@ export function refresh() {
   T('#hint', tx(I.device === 'touch' ? 'TOUCH THE SKY TO TEST THE GUNS' : 'CLICK THE SKY OR PRESS SPACE TO TEST THE GUNS'));
 }
 let onMode = () => {}; export const setModeHook = f => { onMode = f; };
-const click = (id, f) => $(id).addEventListener('click', e => { unlockAudio(); sfx('ui', null, .7); f(e); });
+const click = (id, f) => $(id).addEventListener('click', e => { unlockAudio(); f(e); sfx('ui', null, .7); });
 // flight buttons act on touch-down: a second finger never produces a click while the first holds the stick
 const tap = (id, f) => { const e = $(id); let at = -1e4; e.addEventListener('pointerdown', v => { if (v.pointerType !== 'touch') return; v.preventDefault(); at = performance.now(); f(v); }); e.addEventListener('click', v => { v.preventDefault(); if (performance.now() - at > 900) f(v); }); };
 const pickIn = (id, f) => $(id).addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b || !$(id).contains(b)) return; unlockAudio(); sfx('ui', null, .7); f(+b.dataset.i, b); });

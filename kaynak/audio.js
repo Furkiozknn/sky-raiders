@@ -49,8 +49,9 @@ const MAKE = {
   flare: [.5, (d, s) => { noise(d, s, 0, .12, 1, .5, .1); thump(d, s, 0, 300, 140, .04, .6); }],
 };
 
+let hold = false; // paused: a click or key press must not bring the sound back
 export function unlockAudio() {
-  if (ac) { if (ac.state === 'suspended' && !document.hidden) ac.resume(); return; }
+  if (ac) { if (!hold && ac.state === 'suspended' && !document.hidden) ac.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; try { ac = new AC({ latencyHint: 'interactive' }); } catch (e) { return; }
   master = ac.createGain(); master.gain.value = save.set.mute ? 0 : .8; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 14; lim.attack.value = .002; lim.release.value = .16; const cap = ac.createWaveShaper(); const cv = new Float32Array(1025); for (let i = 0; i < 1025; i++) cv[i] = Math.tanh((i / 512 - 1) * 1.15) * .92; cap.curve = cv; lim.connect(cap); cap.connect(master); master.connect(ac.destination);
   gunBus = ac.createGain(); fxBus = ac.createGain(); engBus = ac.createGain(); gunBus.gain.value = .62; fxBus.gain.value = .7; engBus.gain.value = .5; [gunBus, fxBus, engBus].forEach(b => b.connect(lim));
@@ -61,8 +62,8 @@ export function unlockAudio() {
 }
 export const audioReady = () => ready;
 export function setMute(m) { save.set.mute = m; if (master) master.gain.setTargetAtTime(m ? 0 : .8, ac.currentTime, .03); }
-export function suspendAudio(s) { if (!ac) return; if (s) ac.suspend(); else ac.resume(); }
-function src(b, rate, vol, pan, bus, cut) { if (!ac || !b || voices > 46) return null; const s = ac.createBufferSource(), g = ac.createGain(), p = ac.createStereoPanner(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; p.pan.value = clamp(pan, -1, 1); let o = s; if (cut) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; s.connect(f); o = f; } o.connect(g); g.connect(p); p.connect(bus); voices++; s.onended = () => { voices--; p.disconnect(); }; s.start(); return s; }
+export function suspendAudio(s) { hold = !!s; if (!ac) return; if (s) ac.suspend(); else ac.resume(); }
+function src(b, rate, vol, pan, bus, cut) { if (!ac || !b || hold || voices > 46) return null; const s = ac.createBufferSource(), g = ac.createGain(), p = ac.createStereoPanner(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; p.pan.value = clamp(pan, -1, 1); let o = s; if (cut) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cut; s.connect(f); o = f; } o.connect(g); g.connect(p); p.connect(bus); voices++; s.onended = () => { voices--; p.disconnect(); }; s.start(); return s; }
 export function listen(cam) { L.p.copy(cam.position); L.r.set(1, 0, 0).applyQuaternion(cam.quaternion); }
 const _d = V();
 export function sfx(name, pos = null, vol = 1, rate = 1) { audio.played[name] = (audio.played[name] || 0) + 1; if (!ac) return; if (!pos) return src(B[name], rate, vol, 0, fxBus); _d.copy(pos).sub(L.p); const D = _d.length(), g = vol / (1 + (D / 95) ** 1.35); if (g < .015) return; src(B[name], rate * (.95 + Math.random() * .1), g, _d.dot(L.r) / (D + 12) * .95, fxBus, D > 140 ? Math.max(700, 9000 - D * 11) : 0); }
