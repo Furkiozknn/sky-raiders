@@ -116,7 +116,7 @@ export function damage(e, zone, v, pt, src) {
 }
 function sync(e) { e.view.g.position.copy(e.pos); e.view.g.quaternion.copy(e.q); e.view.g.updateMatrixWorld(true); }
 function kill(e, how, credit) {
-  if (e.dead) return; release(e); e.dead = true; G.stale = 0; e.t = 0; e.how = how; sync(e); const Pp = e.view.parts, w = e.view.def, vel = e.vel; const tear = nme => { const m = Pp[nme]; if (m && m.visible) { const q = shed(m, vel, 13, { r: e.kind === 'bomber' ? 3 : 2 }); m.visible = false; return q; } };
+  if (e.dead) return; release(e); e.dead = true; if (e.link && e.link.links) e.link.links = e.link.links.filter(l => l !== e); G.stale = 0; e.t = 0; e.how = how; sync(e); const Pp = e.view.parts, w = e.view.def, vel = e.vel; const tear = nme => { const m = Pp[nme]; if (m && m.visible) { const q = shed(m, vel, 13, { r: e.kind === 'bomber' ? 3 : 2 }); m.visible = false; return q; } };
   if (P.hook && P.hook.e === e) P.hook = null; G.stats.kills[e.kind] = (G.stats.kills[e.kind] || 0) + (credit ? 1 : 0); G.stats.how[how] = (G.stats.how[how] || 0) + 1;
   if (credit) { bump(1); addScore(e.k.score, [how === 'wingL' || how === 'wingR' ? '{0} WING TORN OFF' : how === 'tail' ? '{0} TAIL GONE' : how === 'eng' ? '{0} ENGINE OUT' : how === 'crash' ? '{0} HIT THE ROCKS' : '{0} DOWN', e.name], e.pos); }
   const s = e.kind === 'bomber' ? 1.7 : e.k.ace ? 1.6 : 1;
@@ -245,7 +245,7 @@ const bursts = []; function flakShell(from, sp) { const l = from.distanceTo(P.po
 // ================= missions =================
 const spot = (dist, ang, up, face = true) => { const y = P.yaw + ang; a.set(P.pos.x - Math.sin(y) * dist, clamp(P.pos.y + up, 90, 560), P.pos.z - Math.cos(y) * dist); for (let i = 0; i < 8 && sdf(a, 60) < 45; i++) a.y += 40; return { x: a.x, y: a.y, z: a.z, yaw: face ? wrapPi(y + Math.PI) : y }; };
 function send(kind, dist, ang, up, o = {}) { const s = spot(dist, ang, up); return spawn(kind, s.x, s.y, s.z, o.yaw === undefined ? s.yaw : o.yaw, o); }
-function offer(tier) { if (tier > 2) return; G.phase = 'upgrade'; G.offer = tier; ev('offer', tier); }
+function offer(tier) { if (tier > 2 || G.phase !== 'play') return; G.phase = 'upgrade'; G.offer = tier; ev('offer', tier); }
 export function chooseUpgrade(id) { if (G.offer === 1) P.t1 = id; else P.t2 = id; G.offer = 0; G.phase = 'play'; P.heat = 0; P.over = false; P.inv = Math.max(P.inv, 1); ev('upgraded', id); G.run.sector(); }
 const sky = i => { G.skyAuto = MISSIONS[G.mission].sky[Math.min(i, 2)]; };
 
